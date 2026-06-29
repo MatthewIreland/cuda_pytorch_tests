@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cuda-mnist-tests"
+version = "0.1.0"
+description = "Simple PyTorch MNIST training examples and tests that run on CUDA."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Matthew" }]
+keywords = ["pytorch", "cuda", "mnist", "gpu", "tests"]
+# Heavy, hardware-specific dependencies (torch/torchvision) are installed by
+# setup.sh from a CUDA wheel index so the right GPU build is selected. The
+# lightweight deps below are safe to resolve from PyPI.
+dependencies = [
+    "matplotlib>=3.7",
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[tool.setuptools]
+packages = ["cuda_mnist"]
+
+[tool.pytest.ini_options]
+# Put the repo root on sys.path so `import cuda_mnist` works without installing.
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v --durations=10"
