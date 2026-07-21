@@ -1,0 +1,18 @@
+diff --git a/torch/headeronly/macros/Macros.h b/torch/headeronly/macros/Macros.h
+--- a/torch/headeronly/macros/Macros.h
++++ b/torch/headeronly/macros/Macros.h
+@@ -431,11 +431,13 @@ __host__ __device__
+     // exactly how it is in glibc in case parts of the program are compiled with
+     // different NDEBUG settings. Otherwise we might get 'ambiguous declaration'
+     // error. Note: On ROCm - this declaration serves for host side compilation.
++#if !defined(__CUDACC__) && !defined(__CUDA__)
+     void
+     __assert_fail(
+         const char* assertion,
+         const char* file,
+         unsigned int line,
+         const char* function) noexcept __attribute__((__noreturn__));
++#endif
+ 
+ #endif // __SYCL_DEVICE_ONLY__
+ }
