@@ -68,9 +68,6 @@ export TEST_GPU_ARCH="$GPU_ARCH"
     do
         echo "--------------- Executing $phase ---------------"
         "$SCALE_VALIDATION/pytorch/$phase"
-        if [ "$phase" = 01-patch-pytorch.sh ]; then
-            git -C pytorch apply "$PROJECT_DIR/patches/assert_fail.patch"
-        fi
     done
 )
 
