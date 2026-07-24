@@ -6,9 +6,11 @@ the right shape.
 
 ## Requirements
 
-- An NVIDIA GPU with a working driver (`nvidia-smi` must succeed).
+- An NVIDIA GPU with a working driver (`nvidia-smi` must succeed), or an AMD
+  GPU supported by SCALE.
 - Python 3.9+. A CUDA build of PyTorch is installed by `setup.sh` (CUDA 12.8
   wheels by default, which support Blackwell / `sm_120` RTX 50-series cards).
+- Building for SCALE additionally requires a SCALE installation.
 
 ## Running
 
@@ -29,6 +31,27 @@ TORCH_INDEX_URL=https://download.pytorch.org/whl/cu126 ./setup.sh   # other CUDA
 Two models (`mlp`, `cnn`) are each trained at three precisions: `fp32` (plain
 CUDA cores), `tf32` and `amp-bf16` (tensor cores). Tests are parameterised over
 every model × precision combination.
+
+### Running with SCALE
+
+`setup_scale.sh` uses the patches and build configuration maintained by
+`scale-validation`. It builds only the PyTorch and torchvision phases, then
+links this checkout's `.venv` to the resulting environment:
+
+```bash
+./setup_scale.sh ~/cuda_tests /opt/scale gfx1100
+./run_tests.sh tests/test_cuda.py
+./run_tests.sh -k "mlp and fp32"
+./run_tests.sh
+```
+
+The setup script clones the current `scale-validation` `master` branch into the
+work directory so that it uses the current patches and pinned PyTorch version.
+It additionally patches PyTorch to avoid redeclaring SCALE's device-only
+`__assert_fail` builtin during CUDA compilation.
+
+Do not run `setup.sh` after `setup_scale.sh`: it creates a new environment and
+installs NVIDIA PyTorch wheels in place of the SCALE build.
 
 ## Design philosophy
 
